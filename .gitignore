@@ -1,0 +1,50 @@
+# Python bytecode and generated packaging files
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test, coverage, and local tool caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# Local secrets and credentials; sanitized examples remain trackable
+.env
+.env.*
+!.env.example
+!.env.*.example
+.streamlit/secrets.toml
+.aws/
+.azure/
+
+# Local runtime data; keep the bundled account_usage.json tracked
+uploads/
+exports/
+logs/
+*.log
+
+# Editor and operating-system artifacts
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

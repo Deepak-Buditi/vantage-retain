@@ -1,0 +1,5 @@
+# Direct application dependencies; verified with Python 3.12.
+# The risk engine itself uses only the Python standard library.
+streamlit==1.47.1
+pandas==2.2.3
+plotly==7.2.0
