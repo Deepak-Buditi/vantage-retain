@@ -32,12 +32,23 @@ coverage.xml
 .streamlit/secrets.toml
 .aws/
 .azure/
+.ssh/
+*.publishsettings
+*.PublishSettings
+*.pubxml
+*.pubxml.user
+*.pem
+*.key
+*.pfx
+*.p12
 
 # Local runtime data; keep the bundled account_usage.json tracked
 uploads/
 exports/
 logs/
 *.log
+*.tmp
+*.temp
 
 # Editor and operating-system artifacts
 .vscode/

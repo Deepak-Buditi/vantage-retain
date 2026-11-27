@@ -3,10 +3,16 @@
 ## Current scope and completed setup
 
 `SOLUTION_DESIGN.md` defines the intended V1 behavior. Initial planning is
-complete. The user has now authorized steps 1-3, focused automated tests,
-and the proposed validation, priority, and recovery contracts below.
-The validated loader and core risk engine are implemented and verified.
-The frontend and Azure deployment remain outside the current phase.
+complete. The validated loader and core risk engine are implemented and
+verified using the finalized contracts below. The user has now authorized
+step 5 and search/status/plan filtering. The Streamlit frontend is implemented
+and verified programmatically; real-browser visual QA remains pending.
+Azure App Service preparation is now authorized and complete locally; actual
+Azure resource creation/deployment and other optional features remain outside
+this phase. Bounded session-only JSON uploads are now authorized and implemented.
+Explicit data selection now replaces automatic sample loading: new sessions
+start without a dataset or analytics.
+Linux/Azure and visual browser validation are still pending.
 
 - [x] Read every existing project file: `SOLUTION_DESIGN.md`,
   `account_usage.json`, and `churn_utils.py`.
@@ -17,7 +23,9 @@ The frontend and Azure deployment remain outside the current phase.
 The repository initially contained only those three supplied files, apart
 from Git metadata. This phase adds the test suite, pinned dependency files,
 README, and an ignored local `.venv`, and improves `churn_utils.py`.
-There is still no dashboard or deployment configuration.
+Step 5 adds the dashboard, presentation helpers, theme, and frontend tests.
+Deployment preparation adds a source-only package builder and documented
+Linux/Python 3.12 App Service settings; no Azure resources were created.
 
 ### Verification recorded for the engine phase
 
@@ -31,9 +39,176 @@ There is still no dashboard or deployment configuration.
 - Dataset SHA-256 before and after implementation is unchanged:
   `2ffb9482e5101e1c346a856ae6474a4ff6a721d7fae83bb574a5e3011ce65b7b`.
 - Step 4 checks completed as part of the requested focused engine tests;
-  later frontend, deployment, and optional-feature checks remain pending.
+  subsequent frontend verification is recorded separately below.
 
-## Original starter-code findings
+### Verification recorded for the frontend phase
+
+- Full suite: **163 passed** (131 unchanged engine tests, 24 Streamlit AppTest
+  cases, and 8 engine condition-evidence cases).
+- The original engine test file and bundled dataset are unchanged. Existing
+  risk calculations, classifications, priority rules, and recommendations
+  are unchanged; assessments now also expose the existing High Risk condition
+  results so the frontend never repeats classification logic.
+- Verified portfolio counts, prioritized table values, N/A formatting,
+  combined search/status/plan filters, reset, empty results, selection
+  persistence, complete chart histories, comparison boundaries, and threshold
+  values using Streamlit's built-in AppTest and emitted Plotly specifications.
+- Temporary datasets verified empty/short history, zero baseline, inactivity,
+  load/validation errors, stale-result clearing, and retry recovery.
+- A local Streamlit process started successfully; health returned HTTP 200
+  with `ok`, and the root page returned HTTP 200. The owned process was stopped.
+- `pip check` passed. No dependency versions or dependencies were changed.
+- No browser-control tool was available. Pixel-level appearance, mobile
+  layout, keyboard traversal, and actual Plotly mouse interaction have not
+  been manually verified. The manual browser task below remains unchecked.
+
+## Presentation readability pass
+
+The subsequent readability redesign changes only presentation, frontend test
+assertions for the new evidence layout, and documentation. The risk engine,
+original dataset, and original core test file retain their pre-redesign hashes.
+
+- [x] Replace the desktop width cap with a 94% wide layout, reduce excess
+  spacing, and use dark text on white/light-grey backgrounds.
+- [x] Configure a 34px title, 24-26px section headings, 18px prose, 15px
+  supporting text, and 30-34px metric values. Use the supported native theme
+  scale for inputs, selectors, and the canvas table (0.875 × 19 = 16.625px).
+- [x] Compact secondary portfolio metrics into one horizontal summary row;
+  place methodology in a header popover and Reset alongside the filters.
+- [x] Keep the native sortable/resizable priority table, with 48px rows,
+  readable status text, and consistent red/amber/green/neutral colors.
+- [x] Display the five customer metrics together, make the recommended
+  action prominent, and replace the default classification paragraph with
+  an Actual / Required / Result evidence table. Results come directly from
+  the existing engine; the complete explanation remains in an expander.
+- [x] Use 15px chart ticks, 16px axis titles, 14px legend text, explicit
+  baseline/recent week-range labels, and the actual low-usage cutoff label.
+- [x] Run the complete suite after the redesign: **163 passed**. Update only
+  frontend assertions affected by replacing evidence markup with a table;
+  preserve all core risk tests and business expectations.
+- [x] Select all eight accounts through AppTest and verify displayed metrics,
+  engine explanations, and condition outcomes. Results remain 2 High Risk,
+  1 Watch, 3 Healthy, and 2 Insufficient History. Inactivity remains absent;
+  Choppy Retail Co retains its recovery indicator and Healthy status.
+- [x] Verify the native theme configuration loads and the local Streamlit
+  process serves health `200 / ok` and root HTTP 200; stop the test server.
+- [ ] Visually review the redesigned dashboard at 100% browser zoom across
+  desktop/mobile sizes, including contrast, actual rendered sizing, keyboard
+  navigation, and chart interaction. No browser-control tool was available;
+  this remains manual QA, not a claimed result of AppTest or HTTP checks.
+
+## Azure deployment preparation review
+
+- [x] Review runtime dependencies: the three direct imports are covered by
+  `requirements.txt`; no Azure SDK, web framework, or dependency was added.
+- [x] Run the full existing Pytest suite: **163 passed** on Windows/Python
+  3.12.3. Run `pip check`: **No broken requirements found**.
+- [x] Verify existing frontend behavior through the 24 AppTest cases and
+  confirm all eight bundled-account expectations through the engine suite.
+  Browser layout and mouse interaction remain a separate manual check.
+- [x] Preserve the risk engine and original dataset byte-for-byte; verify
+  the dataset and stylesheet resolve relative to the application file.
+- [x] Build and inspect `dist/vantage-retain.zip` using the explicit seven-file
+  allowlist in `scripts/package_app.py`, including `.streamlit/config.toml`.
+- [x] Run the exact requested startup command against the extracted archive
+  twice on port 8000. Health `200 / ok`, HTTP page `200`, and a live WebSocket
+  app-render check all pass, including the correct counts after restart.
+  This reused the current Windows dependencies, not a fresh Linux environment.
+- [x] Review current tracked/nonignored source and the one existing commit
+  for excluded file paths and common credential patterns: none found. Check
+  ignore rules for secrets, environments, publish profiles, keys, and temp
+  files. No new Git commit was created; the archive excludes such files.
+- [x] Complete the basic security/reliability review: retain CORS/XSRF,
+  disable static serving/telemetry, suppress browser exception details, and
+  log generic load/validation failures without customer payloads.
+- [x] Document installation, startup, testing, packaging, Azure configuration,
+  remote source-build requirements, verification, and limitations in README.
+- [x] Condense SOLUTION_DESIGN.md to a roughly 920-word one-to-two-page review
+  scope while preserving all finalized rules and important trade-offs.
+- [ ] Run a fresh Linux/Python 3.12 dependency install and repeat tests,
+  startup, and restart checks. Docker is unavailable and WSL is not installed
+  on this workstation; no Linux execution is claimed.
+- [ ] Confirm the supplied data is synthetic and appropriate for public
+  demonstration; configure target authentication/access controls as needed.
+- [ ] Perform an authorized Azure deployment and verify Oryx build, runtime
+  availability, HTTPS, WebSocket behavior, logs, and restart recovery there.
+
+No resources were created, no Azure settings were changed, and nothing was
+uploaded. A dependency vulnerability audit and comprehensive secret scan were
+not performed; `pip check` and pattern checks do not provide those guarantees.
+
+## Session-only JSON dataset uploads
+
+Historical upload-phase verification; the initial sample default and restore
+flow below are superseded by the explicit-selection behavior recorded next.
+
+- [x] Default to the bundled sample; add a native single-file JSON uploader,
+  current-source indicator, restore button, and synthetic-data-only warning.
+- [x] Enforce inclusive limits of 5 MB (5,242,880 bytes) and 10,000 accounts.
+  Configure Streamlit's upload limit and independently check bytes/records
+  before analysis in `dataset_upload.py`.
+- [x] Decode UTF-8 JSON and reuse `validate_accounts` and the existing risk
+  engine. Reject malformed, excessive, or invalid data with useful messages;
+  never display partial or stale results after a failed replacement.
+- [x] Drive totals, priority tables, filter options, customer selection,
+  charts, evidence, and actions from the active dataset. Reset selections
+  when switching sources; removal or restore returns to the original sample.
+- [x] Keep uploaded bytes in Streamlit session memory, with no disk writes,
+  shared data cache, customer logs, or new dependencies. Never use uploaded
+  filenames as paths. Verify independent sessions through AppTest.
+- [x] Add 25 parser/limit cases and 12 dashboard cases. Full suite:
+  **200 passed** on Windows/Python 3.12.3, including all previous 163 cases
+  and all eight sample-account expectations. Risk engine and original dataset
+  remain byte-for-byte unchanged.
+- [x] Update README with usage, schema example, limits, session lifetime,
+  privacy behavior, and verification limitations. Include `dataset_upload.py`
+  in the runtime package allowlist.
+- [x] Rebuild and validate the eight-file runtime ZIP. Run `pip check`:
+  **No broken requirements found**.
+- [x] Start the local server on port 8000: health **200 / ok**, root **200**.
+  Verify a native HTTP upload with XSRF enabled and live WebSocket renders:
+  eight sample accounts -> one synthetic High Risk account with 50% decline
+  -> restore callback returns eight sample accounts and a fresh uploader.
+  Captured server logs contain neither the test customer name nor filename.
+  Stop the probe server; no upload file was written to disk.
+- [ ] Perform real-browser upload/drag-drop, rejection, replacement, restore,
+  and separate-browser-session checks. AppTest supplies real UploadedFile
+  objects at the widget boundary because its native file chooser is unsupported;
+  it verifies downstream behavior. The separate live protocol probe above
+  verifies a native upload/restore flow, not browser file-picker behavior.
+
+## Explicit data selection before analysis
+
+- [x] Open with title, description, synthetic-data warning, and two explicit
+  buttons: Use Sample Dataset and Upload JSON Dataset. Neither is preselected.
+  Do not load or assess any dataset before selection; verify this with spies.
+- [x] Show analytics only after sample selection or successful upload
+  validation. While awaiting an upload, show no metric cards, tables, charts,
+  customer filters, classifications, or methodology popover.
+- [x] Clear old results immediately when changing to upload, replacing a file
+  with invalid JSON, or removing a file. Never fall back to sample implicitly.
+- [x] Add a prominent Change Dataset button that returns to the initial
+  screen from sample, valid upload, invalid upload, and waiting-upload states.
+  Discard the old uploader selection and reset filters/customer selection.
+- [x] Preserve temporary session isolation, existing limits/validation,
+  professional dashboard presentation, and all risk-engine behavior.
+- [x] Adapt existing dashboard tests to explicitly select sample data and add
+  seven selection/reset cases. Complete suite: **207 passed** on Windows with
+  Python 3.12.3; all eight sample-account results remain correct.
+- [x] Update README and design notes for explicit selection, clearing,
+  switching, removal, and session lifetime.
+- [x] Verify the running server through native HTTP uploads and WebSocket
+  renders: initial unselected -> sample eight -> upload waiting -> valid upload
+  one High Risk -> invalid replacement with no analytics -> Change Dataset
+  unselected -> fresh upload waiting. Health **200 / ok**, root **200**;
+  XSRF remained enabled and captured logs excluded the test customer name and
+  filename. Stop the test server afterward.
+- [x] Rebuild and validate the eight-file runtime ZIP with the updated app;
+  no Azure deployment was performed.
+- [ ] Complete real-browser file-picker, drag/drop, visual, and keyboard QA.
+  AppTest checks behavior and chart specifications, not pixel-level rendering.
+
+## Original starter-code findings (historical)
 
 This table records the initial review. Engine-related gaps are now addressed
 by the completed tasks below; product/UI gaps remain future work.
@@ -92,14 +267,14 @@ required; the supplied dataset alone is not adequate verification.
 
 ### 1. Establish contracts and minimal runtime setup
 
-Design references: sections 2-7, 12.
+Design references: sections 2, 3, 5, 6 of the condensed design.
 
 - [x] Select and document a supported Python version. Record tested versions
   of Streamlit, Pandas, and Plotly in `requirements.txt`, and Pytest in
   `requirements-dev.txt`. Do not add other direct dependencies without need.
 - [x] Keep `churn_utils.py` as the reusable engine and use
-  `tests/test_churn_utils.py` for core automated coverage. Adding `app.py`
-  is deferred to step 5, as requested for this implementation phase.
+  `tests/test_churn_utils.py` for core automated coverage. `app.py` was added
+  in step 5 after the engine phase was complete.
 - [x] Define one standard-library configuration representation with the exact
   design defaults: 8 history weeks, 4+4 windows, 15% Watch, 30% High Risk,
   70% low-usage cutoff, 3 low weeks, absolute decline 2, inactivity 2 weeks.
@@ -136,7 +311,7 @@ minimal, and the engine can be imported without UI initialization.
 
 ### 2. Implement validated loading
 
-Design references: sections 2, 5, 6, 10, 12. Depends on step 1.
+Design references: sections 2, 6. Depends on step 1.
 
 - [x] Separate UTF-8 file/JSON loading from validation of parsed data.
 - [x] Handle missing/unreadable files, malformed or empty JSON, wrong root
@@ -152,7 +327,7 @@ accounts load unchanged; an empty history remains valid account data.
 
 ### 3. Implement the pure risk engine and explanations
 
-Design references: sections 3-5, 7, 9. Depends on steps 1-2.
+Design references: sections 3, 4. Depends on steps 1-2.
 
 - [x] Compute independent inactivity whenever at least two observations exist.
 - [x] Apply insufficient-history precedence before attempting any averages.
@@ -173,7 +348,7 @@ are safe; risk calculations have no Streamlit/Pandas/Plotly dependency.
 
 ### 4. Complete rule and boundary verification
 
-Design reference: section 11. Depends on step 3.
+Design reference: section 7. Depends on step 3.
 
 - [x] Test stable/increasing, moderate/severe decline, a temporary drop,
   sustained decline, recovery, and small absolute changes at low usage.
@@ -198,56 +373,61 @@ sample data or implementation details.
 
 ### 5. Build the Streamlit dashboard
 
-Design references: sections 6, 8, 9. Depends on step 4.
+Design references: sections 4, 5. Depends on step 4.
 
-- [ ] Load the bundled JSON through the validated loader and build a Pandas
+- [x] Load the bundled JSON through the validated loader and build a Pandas
   table from engine assessments. Keep business rules out of the UI.
-- [ ] Show total accounts, all five status counts, and a separate inactivity
+- [x] Show total accounts, all five status counts, and a separate inactivity
   warning count. Warning counts overlap statuses and must be labeled as such.
-- [ ] Implement the documented priority order and show name, ID, plan,
+- [x] Implement the documented priority order and show name, ID, plan,
   baseline/recent averages, percentage decline, status, and warning indicators.
-- [ ] Let the user select an account and view its complete history in Plotly,
+- [x] Let the user select an account and view its complete history in Plotly,
   with baseline/recent periods and low-usage threshold identified when valid.
-- [ ] Use relative week numbers, not invented calendar dates. For histories
+- [x] Use relative week numbers, not invented calendar dates. For histories
   shorter than eight weeks, do not imply a valid standard comparison period.
-- [ ] Show explanations, sustained low-usage counts, inactivity/recovery,
+- [x] Show explanations, sustained low-usage counts, inactivity/recovery,
   and recommended actions. Display unavailable metrics as N/A.
-- [ ] Handle load/validation failures with a useful Streamlit message and
+- [x] Handle load/validation failures with a useful Streamlit message and
   stop analysis cleanly instead of showing stale results or a traceback.
-- [ ] Manually verify counts, ordering, account selection, chart windows,
-  explanations, and representative error states; rerun core tests if changed.
+- [x] Verify counts, ordering, filters, account selection, chart specifications,
+  explanations, and error states through Streamlit AppTest; run the full suite
+  and a local server health/page-response check.
+- [ ] Complete a real-browser review of layout, mobile responsiveness,
+  keyboard access, chart hover/zoom, and representative customer/error states.
+  Programmatic checks passed; manual visual verification remains pending.
 
 Acceptance: the bundled dataset produces the documented totals and every
 account has an understandable individual assessment.
 
 ### 6. Document and verify operation
 
-Design references: sections 10-14. Depends on step 5.
+Design references: sections 6, 7. Depends on step 5.
 
-The engine-phase README already covers environment setup, tests, engine API,
-and the rules. The application startup and end-to-end checks below remain
-pending because no frontend has been implemented.
+The README covers environment setup, tests, engine API, rules, dashboard
+startup, and the frontend verification limits. A local server smoke check
+passed; a new clean-environment lifecycle check remains pending below.
 
-- [ ] Write `README.md` covering environment creation, dependency installation,
+- [x] Write `README.md` covering environment creation, dependency installation,
   `python -m streamlit run app.py`, and `python -m pytest`.
 - [x] Document input schema, rules/sign convention, sample outcomes, priority
   and recovery decisions, and known limitations.
-- [ ] Add minimal operational logging without account details or raw payloads.
+- [x] Add minimal operational logging without account details or raw payloads.
 - [ ] Verify a clean environment can install recorded dependencies, run tests,
   launch the app, and reload the bundled dataset after restart.
-- [ ] Check that only synthetic data is used for any public demonstration and
-  that no secrets or customer-specific logs are committed.
+- [x] Check that no secrets, environments, temporary artifacts, or
+  customer-specific logs are tracked or included in the deployment archive.
+- [ ] Confirm synthetic-data provenance before any public demonstration.
 
 Acceptance: a new developer can reproduce the local demo using only the
 documented stack and bundled JSON, without API credentials or services.
 
 ### 7. Prepare the eventual Azure demonstration
 
-Design references: sections 7, 11, 12. Depends on step 6.
+Design reference: section 6. Depends on step 6.
 
-- [ ] Document deployment of the same single Streamlit application to one
+- [x] Document deployment of the same single Streamlit application to one
   Azure service, its startup command, port configuration, and restart behavior.
-- [ ] Prepare only deployment configuration actually required by the selected
+- [x] Prepare only deployment configuration actually required by the selected
   service; do not add an Azure SDK or mandatory API integration to the app.
 - [ ] When deployment is requested and target/access are available, deploy and
   verify loading, counts, charts, error behavior, and restart recovery there.
@@ -258,11 +438,11 @@ initial planning task; lack of an Azure target does not block local completion.
 
 ## Optional work after the core is complete
 
-Design reference: section 8. These items are not core acceptance requirements.
+Design references: sections 1, 7. These items are not core acceptance requirements.
 
-- [ ] Add bounded JSON uploads using the same validator; document concrete
+- [x] Add bounded JSON uploads using the same validator; document concrete
   file-size/record limits, keep data temporary, and test rejection/reset paths.
-- [ ] Add search/filter controls with clearly labeled filtered versus total
+- [x] Add search/filter controls with clearly labeled filtered versus total
   counts and an understandable empty-results state.
 - [ ] Add CSV export with formula-safe text fields and tests for malicious
   leading characters, quoting, and unavailable values.

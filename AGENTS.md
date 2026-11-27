@@ -60,9 +60,9 @@ standard-library data structures over additional layers or frameworks.
 12. Explain results with the actual metrics and rule conditions. Make clear
     that Healthy is not a guarantee of customer satisfaction.
 
-Recovery detection and priority tie-breaking are not fully specified by the
-design. Use the explicit proposed decisions in `TASKS.md` as the starting
-point; document the chosen behavior before implementation and test it.
+Recovery detection and priority tie-breaking follow the finalized contracts
+in `SOLUTION_DESIGN.md` and `TASKS.md`. Preserve the existing tested behavior;
+presentation and deployment changes must not introduce different rules.
 
 ## Data handling and security
 

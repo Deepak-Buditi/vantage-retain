@@ -66,6 +66,8 @@ class RiskAssessment:
     recovery_observed: bool
     reason: str
     recommended_action: str
+    # (met, description) pairs from the exact comparisons used to classify.
+    high_risk_conditions: tuple[tuple[bool, str], ...] = ()
 
 
 def _validate_history(value: object, location: str) -> list[int]:
@@ -176,7 +178,7 @@ def compute_trend_pct(weekly_logins: list[int]) -> float | None:
 
 def _classify(
     decline: Fraction, absolute: Fraction, low_weeks: int
-) -> tuple[RiskStatus, str]:
+) -> tuple[RiskStatus, str, tuple[tuple[bool, str], ...]]:
     conditions = (
         (decline >= RULES.high_risk_threshold_pct,
          f"percentage decline >= {RULES.high_risk_threshold_pct}%"),
@@ -188,17 +190,17 @@ def _classify(
     if all(met for met, _ in conditions):
         return "High Risk", "All High Risk conditions met: " + "; ".join(
             label for _, label in conditions
-        ) + "."
+        ) + ".", conditions
     if decline >= RULES.watch_threshold_pct:
         unmet = "; ".join(label for met, label in conditions if not met)
         return "Watch", (
             f"Decline meets the {RULES.watch_threshold_pct}% Watch threshold. "
             f"High Risk conditions not met: {unmet}."
-        )
+        ), conditions
     return "Healthy", (
         f"Decline is below {RULES.watch_threshold_pct}%; no significant decline "
         "under these rules. Healthy does not guarantee customer satisfaction."
-    )
+    ), conditions
 
 
 def _recommended_action(status: RiskStatus, inactivity: bool, recovery: bool) -> str:
@@ -225,6 +227,7 @@ def _assess_validated(account: Account) -> RiskAssessment:
     baseline = recent = absolute = decline = low_threshold = None
     low_weeks = None
     recovery = False
+    high_risk_conditions = ()
 
     if len(history) < RULES.minimum_history:
         status = "Insufficient History"
@@ -252,7 +255,9 @@ def _assess_validated(account: Account) -> RiskAssessment:
             reason = evidence + "Baseline is zero; percentage decline is undefined. " + activity
         else:
             decline = absolute / baseline * 100
-            status, classification_reason = _classify(decline, absolute, low_weeks)
+            status, classification_reason, high_risk_conditions = _classify(
+                decline, absolute, low_weeks
+            )
             reason = evidence + f"Percentage decline {float(decline):.2f}%. " + classification_reason
             earlier_recent = Fraction(sum(history[-4:-2]), 2)
             latest_recent = Fraction(sum(history[-2:]), 2)
@@ -286,6 +291,7 @@ def _assess_validated(account: Account) -> RiskAssessment:
         recovery_observed=recovery,
         reason=reason,
         recommended_action=_recommended_action(status, inactivity, recovery),
+        high_risk_conditions=high_risk_conditions,
     )
 
 

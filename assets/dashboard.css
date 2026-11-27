@@ -1,0 +1,59 @@
+/* Fonts and widget scale primarily use the supported Streamlit theme.
+   Only named layout/component hooks and our own container keys are used here;
+   no generated CSS classes, nth-child selectors, canvas hacks, or animations. */
+.stMainBlockContainer {
+    width: 94%;
+    max-width: none;
+    margin-inline: auto;
+    padding: 3rem 0 1rem;
+}
+.st-key-dashboard .stVerticalBlock { gap: 0.55rem; }
+.st-key-dashboard h1,
+.st-key-dashboard h2,
+.st-key-dashboard h3 {
+    color: #132b4c;
+    padding-block: 0.15rem 0.3rem;
+}
+.st-key-dashboard p,
+.st-key-dashboard li { font-size: 18px; line-height: 1.45; }
+.st-key-dashboard input,
+.st-key-dashboard button { font-size: 18px; }
+.st-key-dashboard [data-testid="stCaptionContainer"] p {
+    color: #334155;
+    font-size: 15px;
+}
+.st-key-dashboard [data-testid="stMetric"] {
+    background: white;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid #c7d0dc;
+    border-radius: 5px;
+    min-height: 0;
+}
+.st-key-dashboard [data-testid="stMetricLabel"] p {
+    color: #24354b;
+    font-size: 16px;
+}
+.st-key-dashboard [data-testid="stMetricValue"] {
+    color: #132b4c;
+    font-size: 34px;
+    font-weight: 650;
+    line-height: 1.15;
+}
+.st-key-kpi_high [data-testid="stMetricValue"] { color: #9f2537; }
+.st-key-kpi_watch [data-testid="stMetricValue"] { color: #885400; }
+.st-key-secondary_summary [data-testid="stMetric"] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.1rem 0;
+    border: 0;
+    background: transparent;
+}
+.st-key-secondary_summary [data-testid="stMetricValue"] { font-size: 30px; }
+.st-key-evidence th,
+.st-key-evidence td { font-size: 16px; line-height: 1.45; padding: 0.5rem; }
+.st-key-next_action p { color: #172b4d; font-size: 18px; font-weight: 600; }
+@media (max-width: 700px) {
+    .stMainBlockContainer { width: calc(100% - 32px); }
+}

@@ -1,0 +1,27 @@
+[theme]
+base = "light"
+primaryColor = "#244872"
+backgroundColor = "#f7f8fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#172b4d"
+font = "sans serif"
+# Streamlit's canvas table uses 0.875rem: 19px gives readable 16.625px cells.
+# Normal prose is set to 18px in the small presentation stylesheet.
+baseFontSize = 19
+headingFontSizes = ["34px", "26px", "24px", "20px", "18px", "18px"]
+headingFontWeights = [700, 650, 650, 600, 600, 600]
+borderColor = "#c7d0dc"
+dataframeBorderColor = "#c7d0dc"
+dataframeHeaderBackgroundColor = "#e9eef5"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 5
+enableCORS = true
+enableXsrfProtection = true
+enableStaticServing = false
+
+[client]
+showErrorDetails = "none"
